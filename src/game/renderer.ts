@@ -4,7 +4,7 @@ export type Weapon='Espada'|'Hacha'|'Martillo'|'Cuchillas'|'Pica'|'Repetidoras'|
 export type HunterSheet='idle'|'walk'|'run'|'dodge'|'swordLight'|'death';
 export type HunterSprites=Partial<Record<HunterSheet,HTMLImageElement>>;
 export type Popup={id:number;x:number;y:number;text:string;color:string;born:number};
-export type SceneState={time:number;width:number;playerX:number;playerY:number;bossY:number;moving:boolean;running:boolean;facing:number;action:string;actionAt:number;dodgeAt:number;bossHp:number;playerHp:number;stamina:number;aether:number;phase:number;attack:string;attackAt:number;horns:boolean;tail:boolean;shell:boolean;weapon:Weapon;target:Part;hitAt:number;perfect:boolean;hitstop:boolean;shakeAt:number;parts:Record<Part,number>;popups:Popup[];healProgress:number;ventCharges:number};
+export type SceneState={time:number;width:number;playerX:number;playerY:number;bossY:number;moving:boolean;running:boolean;locomotionPhase:number;facing:number;action:string;actionAt:number;dodgeAt:number;bossHp:number;playerHp:number;stamina:number;aether:number;phase:number;attack:string;attackAt:number;horns:boolean;tail:boolean;shell:boolean;weapon:Weapon;target:Part;hitAt:number;perfect:boolean;hitstop:boolean;shakeAt:number;parts:Record<Part,number>;popups:Popup[];healProgress:number;ventCharges:number};
 const H=720;
 const poly=(c:CanvasRenderingContext2D,p:number[][],fill:string,stroke='#253b42',lw=3)=>{c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)c.lineTo(p[i][0],p[i][1]);c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=stroke;c.lineWidth=lw;c.lineJoin='round';c.stroke();};
 const ellipse=(c:CanvasRenderingContext2D,x:number,y:number,rx:number,ry:number,color:string)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=color;c.fill();};
@@ -97,9 +97,10 @@ function drawHunter(c:CanvasRenderingContext2D,x:number,y:number,t:number,s:Scen
  const sheet=selectHunterSheet(t,s),elapsed=t-s.actionAt;
  const image=sprites[sheet];if(!image){drawHunterFallback(c,x,y,t,s);return;}
  const meta=ANIMATION_FRAMES[sheet];
- // All looping locomotion sheets share one six-frame cycle. Keeping a common
- // normalized phase prevents a frame pop when switching idle/walk/run.
- const cycleSeconds=.72,phase=((t%cycleSeconds)+cycleSeconds)%cycleSeconds/cycleSeconds;
+ // Walk/run use a movement-driven normalized phase so changing direction or
+ // speed preserves the current gait instead of restarting on another frame.
+ const idleCycleSeconds=.72,idlePhase=((t%idleCycleSeconds)+idleCycleSeconds)%idleCycleSeconds/idleCycleSeconds;
+ const phase=sheet==='idle'?idlePhase:s.locomotionPhase;
  const frame=meta.loop?Math.floor(phase*meta.frames):Math.min(meta.frames-1,Math.floor(Math.max(0,elapsed)/meta.frameDuration));
  const columns=meta.columns??SPRITE_GRID.columns,frameWidth=image.naturalWidth/columns,frameHeight=image.naturalHeight/SPRITE_GRID.rows;
  const sx=frame*frameWidth,sy=s.facing*frameHeight,scale=1.42;
