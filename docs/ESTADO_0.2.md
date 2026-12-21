@@ -22,6 +22,7 @@
 | `npm test` | 6/6 pruebas superadas |
 | `npx tsc --noEmit` | Correcto |
 | `npm run build` | Correcto; Vite single-file genera `dist/index.html` |
+| `npm audit --audit-level=critical` | 0 vulnerabilidades; se actualizó Vite a 7.3.8 para corregir una alerta crítica del baseline. |
 | Smoke visual / recorrido en navegador | No ejecutado: Playwright no pudo descargar Chromium desde `cdn.playwright.dev`; el paquete alternativo inicia pero faltan bibliotecas nativas `libnspr4.so` y `libnss3.so`. |
 | Capturas de pantalla | Pendientes; no se generaron capturas falsas ni mockups presentados como ejecución real. |
 | Rendimiento medido a 60 FPS / cacería completa | No verificado en navegador. |
