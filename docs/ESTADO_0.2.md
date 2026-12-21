@@ -1,46 +1,32 @@
-# Aether Hunters 0.2 — auditoría, validación y límites
+# Aether Hunters — auditoría, cambios de combate y validación
 
-## Auditoría del checkout y línea base
+## Auditoría de la base
 
-- Rama trabajada: `arena/f04e8b12-test-game`, base `2145a883f33bb7e5a5d9146b0829648230f5573c`.
-- El árbol de archivos en la base contenía únicamente `README.md`, `index.html`, `package.json`, `package-lock.json`, `tsconfig.json` y `vite.config.ts` (además de `.git`). No había código de juego, pruebas, sprites, atlas, audio, persistencia o pantallas pese a que el README afirmaba que estaban.
-- Línea base: `npm run build` fallaba con `vite: not found`, porque las dependencias no estaban instaladas. No existía script de pruebas. Tras `npm ci`, el build se pudo ejecutar sobre la nueva implementación.
-- No se encontró la supuesta alpha en el repositorio; no había un motor previo que pudiera conservarse, ni formato de guardado antiguo que migrar. El guardado implementado usa una nueva clave local (`aether-hunters-v02`), sin promesa de compatibilidad con la clave v1 mencionada en el README anterior.
+- Rama: `arena/f04e8b12-test-game`, derivada de `2145a883f33bb7e5a5d9146b0829648230f5573c`.
+- La base solo contenía el shell de Vite/React y archivos raíz; no había motor alfa, pruebas ni recursos presentes, aunque un README antiguo afirmaba que existían. Por esa razón no hay una alpha previa que migrar.
 
-## Trabajo realizado
+## Iteración visual/game feel
 
-- Se creó un vertical slice React/TypeScript con Canvas 2D, siete familias de armas, navegación de pantalla integrada, cacería de Ashclaw, HUD y pantallas para equipo, forja, maestría y códice.
-- Se implementaron controles de movimiento, ataques ligeros/pesados/especiales, esquiva con ventana perfecta, consumo de aguante, alcances por arma, patrones telegráficos, zonas de peligro, daño al cazador, ruptura persistente de partes y una secuencia de final de cacería.
-- Se añadieron pantallas de forja/maestría/códice y guardado local limitado a algunos datos de configuración y progreso.
-- El renderizador dibuja escenario y personajes por geometría Canvas original, con capas y movimiento determinista según tiempo. El audio usa tonos sintetizados opcionales de Web Audio; no se incorporaron muestras grabadas.
-- Se añadieron pruebas de dominio y reglas de servidor de desarrollo compatibles con el host de preview.
+- Reemplacé el marco con navegación y pie de página por una arena fullscreen (`100vw × 100vh`) con HUD superpuesto.
+- Cambié la composición de arena oval cenital a escena lateral 2.5D diurna: isla flotante, ruinas, plano de suelo inferior, grietas de aéter y una figura del jefe de escala mucho mayor que el cazador.
+- Ashclaw tiene tres telegrafiados visuales distintos y zonas de impacto espaciales para embestida, barrido y zarpazo.
+- Cuernos, coraza y cola tienen salud y puntos de impacto seleccionables; el HUD cambia al romperse una parte.
+- Añadí daño blanco, daño de parte dorado, daño de stagger azul, hitstop de 55–60 ms en golpes fuertes/rotura, vibración breve de cámara, destello y estela cian en esquiva, invulnerabilidad por rodar y recompensa de aéter al esquivar perfectamente.
+- J/K/Q/R/E/Espacio/1 controlan corte, golpe pesado, especial, Surge, curación canalizada, esquiva y tónico. Tres Aether Vents restauran vida cada uno una vez.
+- El render loop del Canvas es independiente del layout React y congela su reloj durante hitstop.
 
-## Comprobaciones
+## Verificación actual
 
 | Comprobación | Resultado |
 | --- | --- |
-| `npm test` | 6/6 pruebas superadas |
+| `npm test` | 9/9 pruebas pasan (7 de combate + 2 de contrato de HUD por SSR) |
 | `npx tsc --noEmit` | Correcto |
-| `npm run build` | Correcto; Vite single-file genera `dist/index.html` |
-| `npm audit --audit-level=critical` | 0 vulnerabilidades; se actualizó Vite a 7.3.8 para corregir una alerta crítica del baseline. |
-| Smoke visual / recorrido en navegador | No ejecutado: Playwright no pudo descargar Chromium desde `cdn.playwright.dev`; el paquete alternativo inicia pero faltan bibliotecas nativas `libnspr4.so` y `libnss3.so`. |
-| Capturas de pantalla | Pendientes; no se generaron capturas falsas ni mockups presentados como ejecución real. |
-| Rendimiento medido a 60 FPS / cacería completa | No verificado en navegador. |
+| `npm run build` | Correcto, Vite single-file |
+| `npm audit --audit-level=critical` | 0 vulnerabilidades críticas |
+| Revisión en navegador, capturas y cacería completa | Pendiente: Chromium no se ejecuta en el entorno por falta de `libnspr4.so` / `libnss3.so`; no se presentan capturas inventadas. |
 
-## Pendiente para cumplir la especificación de producción
+## Límites restantes
 
-La petición original supera ampliamente el contenido que estaba realmente en la rama. La implementación aquí no debe confundirse con haber completado esos requisitos. Faltan, entre otros:
+Esta iteración mejora de forma directa la lectura y el feedback del combate, pero no constituye el arte final solicitado: el cazador, Ashclaw y la isla siguen construidos con geometría Canvas procedural y no con secuencias frame-by-frame, atlas, metadatos ni sprites originales. Las siete armas se distinguen por silueta y mecánica de daño, no tienen animaciones completas únicas. Los cinco patrones de la alpha original no estaban en el checkout, por lo que los tres patrones nuevos no garantizan compatibilidad con ellos. La redacción y el balance de hitboxes deben pasar por una cacería completa y QA real de navegador.
 
-1. Spritesheets originales con secuencias de poses dibujadas, atlas y metadatos; animación de ocho direcciones; fotogramas de locomoción y transiciones con pies anclados.
-2. Animación frame-by-frame por arma con sus movimientos particulares (carga y retorno del hacha, cadenas, disparos/recargas, mantra, etc.). Las armas actuales se dibujan como siluetas geométricas Canvas.
-3. Animaciones completas de los cinco patrones y todas las reacciones/fases de Ashclaw. Los avisos y ataques del slice son básicos, no equivalen a una IA de boss de producción.
-4. Modelos anatómicos ilustrados con heridas y fragmentos individuales. El renderizado adapta la silueta y el estado de partes; no son sprites anatómicos alternativos dibujados.
-5. Lock-on y combate de precisión completo, buffer de combo, hitstop, colisión/armas sincronizadas fotograma a fotograma y balance integral.
-6. Sistemas de progresión, equipamiento, crafteo, desafío/escalada, maestría, materiales y guardado v1 de la alpha mencionada en el README anterior. Ninguno existía en la base disponible.
-7. WAV/muestras originales, ambiente, mezcla y sincronía de audio. Los efectos incluidos son síntesis sencilla opcional.
-8. Recursos separados `public/art/`, herramienta `prepare-art.py`, PWA/service worker, migración de guardados, QA Playwright, capturas de pantallas y build probado en navegador offline.
-9. Evidencia visual capturada de locomoción, ataque, esquiva, especiales y fases del jefe. Requiere navegador de pruebas disponible.
-
-## Nota de entrega
-
-No se borró ni se reemplazó código de juego anterior: ese código no estaba en el árbol. El resultado es útil como primera base visual/jugable, pero requiere recuperar el repositorio de la alpha (si existe fuera de esta rama) para efectuar una actualización real y mantener compatibilidad con sus sistemas guardados y su motor.
+Tampoco están presentes ni se han reconstruido desde la base anterior el sistema de guardado v1, progresión completa, escalada/desafío, servicio offline, audio WAV, recursos de forja/equipo ni backend. Las capturas de pantalla quedan pendientes hasta poder ejecutar Chromium con sus bibliotecas nativas.

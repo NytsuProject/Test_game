@@ -1,8 +1,8 @@
-# Aether Hunters 0.2 — vertical slice
+# Aether Hunters — combate 2.5D a pantalla completa
 
-Aether Hunters es un prototipo web jugable de cacería isométrica, desarrollado con React, TypeScript, Canvas 2D y Vite. Esta revisión añade una dirección visual de fantasía oscura, navegación integrada de juego, siete identidades de arma, contratos de cacería, una arena viva, encuentros con Ashclaw, equipo, forja, maestría, códice y persistencia local básica.
+Prototipo de acción 2D/2.5D con React, TypeScript, Canvas 2D y Vite. Al iniciar, el juego abre directamente la arena: sin cabecera web, navegación, pie de página ni tarjeta de inicio. El HUD queda superpuesto en los bordes del lienzo.
 
-> **Alcance real de esta entrega:** el checkout de partida `2145a88` no contenía `src/`, `public/`, `tests/`, documentación funcional ni recursos del juego. Aunque su README anterior describía una alpha completa, esos módulos no existían en el árbol Git. La implementación actual es, por ello, un vertical slice construido sobre el esqueleto React/Vite presente, no una actualización compatible del motor, datos de guardado o recursos que no estaban disponibles. No se han recreado ni se afirma que se hayan conservado esos sistemas ausentes. El detalle de auditoría y limitaciones está en [`docs/ESTADO_0.2.md`](docs/ESTADO_0.2.md).
+> **Contexto del repositorio:** el checkout base `2145a88` no contenía `src/`, pruebas ni recursos aunque el README anterior describía una alpha. Esta versión es una base jugable nueva en esa estructura disponible; no puede migrar o conservar módulos que no estaban en la rama. Consulta [`docs/ESTADO_0.2.md`](docs/ESTADO_0.2.md) para el alcance y pendientes.
 
 ## Ejecutar
 
@@ -20,50 +20,54 @@ npm run build
 npm run preview -- --host 0.0.0.0
 ```
 
-Vite está configurado para aceptar el host del preview de Arena. Las fuentes de interfaz se empaquetan localmente con Fontsource; no hay dependencia de fuentes remotas durante el juego. El build mantiene la configuración de Vite single-file que ya venía en el proyecto.
+Vite acepta el host del preview de Arena. Las fuentes se empaquetan localmente con Fontsource. El build de producción es un HTML single-file mediante la configuración Vite existente.
 
 ## Controles
 
 | Acción | Control |
 | --- | --- |
-| Moverse en la arena | WASD / flechas |
-| Ataque ligero | J |
-| Ataque pesado | K |
+| Moverse y cambiar profundidad | WASD / flechas |
+| Corte rápido | J |
+| Golpe pesado (consume aguante) | K |
 | Habilidad especial | Q |
-| Esquiva | Espacio |
-| Ocultar/mostrar HUD | H |
-| Regresar a la isla / pausar | Escape |
+| Surge | R |
+| Esquivar / i-frames | Espacio |
+| Tónico | 1 |
+| Mantener para curar en un Aether Vent | E |
+| Cambiar arma | Tab |
+| Pausa | Escape |
 
-El daño y alcance se calculan por familia de arma. Repetidoras tiene mayor alcance; las armas cuerpo a cuerpo requieren acercarse a Ashclaw. El botón táctil de la vista permite esquivar y atacar. El navegador debe permitir audio para oír los tonos sintetizados, y se activa desde el control de sonido.
+También puedes tocar las habilidades del HUD. Selecciona el objetivo rompible pulsando el icono de Cuernos, Coraza o Cola en la barra de Ashclaw. Cada parte tiene salud y un punto de impacto lateral independiente; acércate al ancla indicada. Las armas tienen alcance y daño de parte distintos. Esquivar durante el momento final del telegrafiado evita el golpe y carga aéter.
 
-## Sistemas de esta iteración
+## Qué incluye
 
-- Canvas isométrico 2:1 con terreno en capas, vegetación, cristales, antorchas, polvo, brasas y encuadre adaptable sin deformar su relación de aspecto.
-- Cazador y Ashclaw compuestos por geometría original dibujada en Canvas, con siete siluetas de arma, estados de carga/ataque, esquiva, fases visuales y cambios persistentes al romper cuernos, coraza y cola.
-- Tres patrones de Ashclaw con avisos de zona y comprobación espacial: embestida, barrido y golpe de área.
-- Feedback de vida, aguante, partes, objetivo, habilidades, inventario y eventos; sonido procedural Web Audio opcional.
-- Pantallas integradas (no diálogos flotantes) de equipo, forja, maestría y códice; guardado local de arma/configuración, bajas y materiales.
-- Contratos, materiales y mejoras están representados como prototipo local. No hay backend, servidor de juego ni sincronización entre perfiles.
+- Canvas 2.5D lateral a pantalla completa: cielo de día, islas flotantes, ruinas, suelo en el tercio inferior, grietas de aéter, vegetación, motas y profundidad por paralaje.
+- Ashclaw de gran escala con tres secuencias de aviso, ataque y recuperación: embestida, barrido de cola y zarpazo.
+- HUD minimalista de vida/aguante, salud del Behemoth, partes rompibles, carga de arma y habilidades.
+- Combate con las siete familias de armas, alcance individual, daño base, daño a partes, stagger, esquiva con invencibilidad, esquiva perfecta, destello cian, impacto con hitstop de 55–60 ms, sacudida de cámara y notificaciones breves de rotura.
+- Aether Vents: mantén `E` cerca para recuperar vida; hay tres cargas por cacería.
+- Efectos y tonos de arma/impacto originales sintetizados con Web Audio, opcionales desde el botón Sonido.
 
 ## Validación
 
 ```sh
-npm test           # 6 pruebas automatizadas de combate
-npx tsc --noEmit   # validación TypeScript estricta
-npm run build      # build de producción
+npm test           # 9 pruebas de combate y contrato HUD fullscreen
+npx tsc --noEmit   # TypeScript estricto
+npm run build      # producción
+npm audit --audit-level=critical
 ```
 
-Resultado de esta revisión: los tres comandos terminan correctamente. El navegador Chromium de Playwright no está instalado en el entorno y su descarga fue bloqueada por la red; no se pudo ejecutar QA visual automatizada ni generar capturas fiables. Véase [`docs/ESTADO_0.2.md`](docs/ESTADO_0.2.md).
+Las verificaciones de pruebas, tipos y build pasan; se añadió una comprobación SSR de que la pantalla arranca sin navegación web. Auditoría npm: 0 vulnerabilidades críticas. No se afirma QA visual de navegador ni se incluyen capturas; Chromium no pudo ejecutarse por falta de bibliotecas nativas del entorno. Más detalle en [`docs/ESTADO_0.2.md`](docs/ESTADO_0.2.md).
 
-## Estructura
+## Código
 
-- `src/App.tsx` — navegación, estado local, pantallas y HUD.
-- `src/game/renderer.ts` — renderizado y animación Canvas 2D.
-- `src/game/combat.ts` — perfiles, alcance, daño, roturas, patrones y esquiva.
-- `src/game/audio.ts` — señales sintetizadas con Web Audio.
-- `src/components/GameViewport.tsx` — viewport y bucle de renderizado.
-- `tests/combat.test.ts` — pruebas de alcance, daño, patrones y esquiva.
+- `src/App.tsx` — bucle de combate, inputs, HUD y progresión breve de la cacería.
+- `src/game/renderer.ts` — escenario lateral, cazador, Ashclaw, partículas y cifras de daño en Canvas.
+- `src/game/combat.ts` — perfiles de armas, daño base/partes/stagger, anclas, patrones e invulnerabilidad.
+- `src/game/audio.ts` — efectos sintetizados con Web Audio.
+- `src/components/GameViewport.tsx` — Canvas fullscreen y render loop.
+- `tests/combat.test.ts` — pruebas automatizadas de combate.
 
-## Limitaciones conocidas
+## Pendiente
 
-Esta revisión no incluye los spritesheets dibujados frame-by-frame, atlas con metadatos, modelos animados por 8 direcciones, variantes anatómicas pintadas a mano, animaciones completas de las siete armas, recarga real, lock-on, árbol de guardado/migración, servicio offline, campaña completa, harness de screenshots o auditoría de rendimiento a 60 FPS. La representación del cazador y Ashclaw es geométrica/procedural y es una base de presentación jugable, no arte final pixel-art. Consulta el informe para separar estas limitaciones de las funciones implementadas.
+La presentación de personajes es geometría Canvas procedural, no spritesheets frame-by-frame ni arte final cel-shaded. Quedan por desarrollar las secuencias dibujadas de cada arma y boss, animaciones completas y persistentes de partes, balance/playthrough en navegador, capturas de combate y QA visual/performance a 60 FPS. Tampoco había en el checkout fuente del motor alfa, guardados antiguos, datos de forja/equipo, PWA o recursos que se pudieran recuperar o migrar.
