@@ -96,9 +96,15 @@ export function selectHunterSheet(t:number,s:SceneState):HunterSheet{const elaps
 function drawHunter(c:CanvasRenderingContext2D,x:number,y:number,t:number,s:SceneState,sprites:HunterSprites){
  const sheet=selectHunterSheet(t,s),elapsed=t-s.actionAt;
  const image=sprites[sheet];if(!image){drawHunterFallback(c,x,y,t,s);return;}
- const meta=ANIMATION_FRAMES[sheet];let frame=Math.floor(Math.max(0,elapsed)/meta.frameDuration);if(meta.loop)frame%=meta.frames;else frame=Math.min(meta.frames-1,frame);
- const sx=frame*SPRITE_GRID.frameWidth,sy=s.facing*SPRITE_GRID.frameHeight,sw=SPRITE_GRID.frameWidth,sh=SPRITE_GRID.frameHeight;
- c.save();c.translate(x+28,y+5);c.imageSmoothingEnabled=false;c.drawImage(image,sx,sy,sw,sh,-sw*.7,-sh*1.42,sw*1.4,sh*1.42);c.restore();
+ const meta=ANIMATION_FRAMES[sheet];
+ // All looping locomotion sheets share one six-frame cycle. Keeping a common
+ // normalized phase prevents a frame pop when switching idle/walk/run.
+ const cycleSeconds=.72,phase=((t%cycleSeconds)+cycleSeconds)%cycleSeconds/cycleSeconds;
+ const frame=meta.loop?Math.floor(phase*meta.frames):Math.min(meta.frames-1,Math.floor(Math.max(0,elapsed)/meta.frameDuration));
+ const sx=frame*SPRITE_GRID.frameWidth,sy=s.facing*SPRITE_GRID.frameHeight,scale=1.42;
+ // Keep the complete source cell and a fixed bottom-center pivot. Alpha-trimming
+ // made wide weapon/cape silhouettes move the anchor from frame to frame.
+ c.save();c.translate(x,y);c.imageSmoothingEnabled=false;c.drawImage(image,sx,sy,SPRITE_GRID.frameWidth,SPRITE_GRID.frameHeight,-SPRITE_GRID.frameWidth*scale/2,-SPRITE_GRID.frameHeight*scale,SPRITE_GRID.frameWidth*scale,SPRITE_GRID.frameHeight*scale);c.restore();
 }
 
 export function renderScene(canvas:HTMLCanvasElement,s:SceneState,sprites:HunterSprites={}){const c=canvas.getContext('2d');if(!c)return;const dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1)),rect=canvas.getBoundingClientRect();const pixelW=Math.max(1,Math.round(rect.width*dpr)),pixelH=Math.max(1,Math.round(rect.height*dpr));if(canvas.width!==pixelW||canvas.height!==pixelH){canvas.width=pixelW;canvas.height=pixelH;}c.imageSmoothingEnabled=false;const scale=pixelH/H,w=pixelW/scale,t=s.time;let shakeX=0,shakeY=0;if(t-s.shakeAt<.24&&s.shakeAt>0){const elapsed=t-s.shakeAt,amp=(1-elapsed/.24)*5;shakeX=Math.sin(elapsed*85)*amp;shakeY=Math.cos(elapsed*72)*amp*.45;}c.setTransform(scale,0,0,scale,shakeX*scale,shakeY*scale);
