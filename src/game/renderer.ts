@@ -91,7 +91,7 @@ function drawBoss(c:CanvasRenderingContext2D,x:number,y:number,t:number,s:SceneS
  c.restore();
 }
 const SPRITE_GRID=atlas.grid;
-const ANIMATION_FRAMES=atlas.sheets as Record<HunterSheet,{file:string;frames:number;frameDuration:number;loop:boolean}>;
+const ANIMATION_FRAMES=atlas.sheets as Record<HunterSheet,{file:string;columns?:number;frames:number;frameDuration:number;loop:boolean}>;
 export function selectHunterSheet(t:number,s:SceneState):HunterSheet{const elapsed=t-s.actionAt;if(s.playerHp<=0)return'death';if(s.action==='dodge'&&elapsed<.54)return'dodge';if(s.weapon==='Espada'&&s.action==='light'&&elapsed<.51)return'swordLight';return s.moving?s.running?'run':'walk':'idle';}
 function drawHunter(c:CanvasRenderingContext2D,x:number,y:number,t:number,s:SceneState,sprites:HunterSprites){
  const sheet=selectHunterSheet(t,s),elapsed=t-s.actionAt;
@@ -101,10 +101,11 @@ function drawHunter(c:CanvasRenderingContext2D,x:number,y:number,t:number,s:Scen
  // normalized phase prevents a frame pop when switching idle/walk/run.
  const cycleSeconds=.72,phase=((t%cycleSeconds)+cycleSeconds)%cycleSeconds/cycleSeconds;
  const frame=meta.loop?Math.floor(phase*meta.frames):Math.min(meta.frames-1,Math.floor(Math.max(0,elapsed)/meta.frameDuration));
- const sx=frame*SPRITE_GRID.frameWidth,sy=s.facing*SPRITE_GRID.frameHeight,scale=1.42;
+ const columns=meta.columns??SPRITE_GRID.columns,frameWidth=image.naturalWidth/columns,frameHeight=image.naturalHeight/SPRITE_GRID.rows;
+ const sx=frame*frameWidth,sy=s.facing*frameHeight,scale=1.42;
  // Keep the complete source cell and a fixed bottom-center pivot. Alpha-trimming
  // made wide weapon/cape silhouettes move the anchor from frame to frame.
- c.save();c.translate(x,y);c.imageSmoothingEnabled=false;c.drawImage(image,sx,sy,SPRITE_GRID.frameWidth,SPRITE_GRID.frameHeight,-SPRITE_GRID.frameWidth*scale/2,-SPRITE_GRID.frameHeight*scale,SPRITE_GRID.frameWidth*scale,SPRITE_GRID.frameHeight*scale);c.restore();
+ c.save();c.translate(x,y);c.imageSmoothingEnabled=false;c.drawImage(image,sx,sy,frameWidth,frameHeight,-frameWidth*scale/2,-frameHeight*scale,frameWidth*scale,frameHeight*scale);c.restore();
 }
 
 export function renderScene(canvas:HTMLCanvasElement,s:SceneState,sprites:HunterSprites={}){const c=canvas.getContext('2d');if(!c)return;const dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1)),rect=canvas.getBoundingClientRect();const pixelW=Math.max(1,Math.round(rect.width*dpr)),pixelH=Math.max(1,Math.round(rect.height*dpr));if(canvas.width!==pixelW||canvas.height!==pixelH){canvas.width=pixelW;canvas.height=pixelH;}c.imageSmoothingEnabled=false;const scale=pixelH/H,w=pixelW/scale,t=s.time;let shakeX=0,shakeY=0;if(t-s.shakeAt<.24&&s.shakeAt>0){const elapsed=t-s.shakeAt,amp=(1-elapsed/.24)*5;shakeX=Math.sin(elapsed*85)*amp;shakeY=Math.cos(elapsed*72)*amp*.45;}c.setTransform(scale,0,0,scale,shakeX*scale,shakeY*scale);

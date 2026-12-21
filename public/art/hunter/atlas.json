@@ -5,7 +5,7 @@
   "directions": ["S", "SW", "W", "NW", "N", "NE", "E", "SE"],
   "origin": "bottom-center",
   "sheets": {
-    "idle": { "file": "hunter_idle.png", "frames": 6, "frameDuration": 0.16, "loop": true },
+    "idle": { "file": "hunter_idle.png", "columns": 8, "frames": 3, "frameDuration": 0.24, "loop": true },
     "walk": { "file": "hunter_walk.png", "frames": 6, "frameDuration": 0.115, "loop": true },
     "run": { "file": "hunter_run.png", "frames": 6, "frameDuration": 0.09, "loop": true },
     "dodge": { "file": "hunter_dodge.png", "frames": 6, "frameDuration": 0.09, "loop": false },
