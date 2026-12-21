@@ -1,0 +1,16 @@
+{
+  "format": "Aether Hunters sprite atlas metadata v1",
+  "sourceSize": { "width": 1344, "height": 756 },
+  "grid": { "columns": 6, "rows": 8, "frameWidth": 224, "frameHeight": 94.5 },
+  "directions": ["S", "SW", "W", "NW", "N", "NE", "E", "SE"],
+  "origin": "bottom-center",
+  "sheets": {
+    "idle": { "file": "hunter_idle.png", "frames": 6, "frameDuration": 0.16, "loop": true },
+    "walk": { "file": "hunter_walk.png", "frames": 6, "frameDuration": 0.115, "loop": true },
+    "run": { "file": "hunter_run.png", "frames": 6, "frameDuration": 0.09, "loop": true },
+    "dodge": { "file": "hunter_dodge.png", "frames": 6, "frameDuration": 0.09, "loop": false },
+    "swordLight": { "file": "hunter_sword_light_1.png", "frames": 6, "frameDuration": 0.085, "loop": false },
+    "death": { "file": "hunter_death.png", "frames": 6, "frameDuration": 0.18, "loop": false }
+  },
+  "notes": "User-provided RGBA sheets. Frames are sampled from the fixed 6-column x 8-direction layout; row order follows the supplied master reference. The reference JPEG is documentation only and is not rendered as a gameplay asset."
+}
