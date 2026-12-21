@@ -1,32 +1,34 @@
-# Aether Hunters — auditoría, cambios de combate y validación
+# Aether Hunters — auditoría, sprites e iteración isométrica
 
 ## Auditoría de la base
 
-- Rama: `arena/f04e8b12-test-game`, derivada de `2145a883f33bb7e5a5d9146b0829648230f5573c`.
-- La base solo contenía el shell de Vite/React y archivos raíz; no había motor alfa, pruebas ni recursos presentes, aunque un README antiguo afirmaba que existían. Por esa razón no hay una alpha previa que migrar.
+- Rama de trabajo: `arena/f04e8b12-test-game`, derivada de `2145a883f33bb7e5a5d9146b0829648230f5573c`.
+- El checkout inicial solo tenía el shell React/Vite y archivos raíz; no incluía motor alfa, pruebas o recursos del juego, aunque un README antiguo decía que existían. No había sistema previo que se pudiera migrar.
 
-## Iteración visual/game feel
+## Integración de assets adjuntos
 
-- Reemplacé el marco con navegación y pie de página por una arena fullscreen (`100vw × 100vh`) con HUD superpuesto.
-- Cambié la composición de arena oval cenital a escena lateral 2.5D diurna: isla flotante, ruinas, plano de suelo inferior, grietas de aéter y una figura del jefe de escala mucho mayor que el cazador.
-- Ashclaw tiene tres telegrafiados visuales distintos y zonas de impacto espaciales para embestida, barrido y zarpazo.
-- Cuernos, coraza y cola tienen salud y puntos de impacto seleccionables; el HUD cambia al romperse una parte.
-- Añadí daño blanco, daño de parte dorado, daño de stagger azul, hitstop de 55–60 ms en golpes fuertes/rotura, vibración breve de cámara, destello y estela cian en esquiva, invulnerabilidad por rodar y recompensa de aéter al esquivar perfectamente.
-- J/K/Q/R/E/Espacio/1 controlan corte, golpe pesado, especial, Surge, curación canalizada, esquiva y tónico. Tres Aether Vents restauran vida cada uno una vez.
-- El render loop del Canvas es independiente del layout React y congela su reloj durante hitstop.
+- Se incorporaron los siete recursos proporcionados: seis spritesheets RGBA del cazador y `hunter_master_reference.jpeg`.
+- Las hojas se muestrean como cuadrícula de seis columnas por ocho filas direccionales, sin espejar sprites. Filas: S, SW, W, NW, N, NE, E y SE. Cada ciclo tiene seis frames; cada hoja se carga localmente de forma diferida cuando se usa.
+- `src/game/hunterAtlas.json` es la metadata consumida por el renderizador; `public/art/hunter/atlas.json` y `public/art/hunter/README.md` documentan el paquete y la referencia visual.
+- Idle, walk, run, dodge, sword light y death ya se seleccionan por estado/dirección en el Canvas. El ataque de espada usa la hoja de espada subida; no se inventan filas ni rotaciones para completar direcciones.
 
-## Verificación actual
+## Iteración de combate
+
+- Eliminé del gameplay las barras de navegación y el pie web; el canvas y HUD ocupan el viewport.
+- Se sustituyó la escena lateral por arena isométrica diurna con suelo en rombo 2:1, ruinas, islas flotantes, grietas cian y profundidad por orden de pies.
+- Ashclaw conserva gran escala, tres anticipaciones/ataques y zonas espaciales; partes con HP y ubicaciones de cabeza/coraza/cola seleccionables.
+- Añadí cifras de daño por tipo, stagger, hitstop, sacudida de cámara, esquiva con invulnerabilidad, esquiva perfecta y tres Aether Vents de curación.
+
+## Validación
 
 | Comprobación | Resultado |
 | --- | --- |
-| `npm test` | 9/9 pruebas pasan (7 de combate + 2 de contrato de HUD por SSR) |
+| `npm test` | 11 pruebas de combate, HUD y metadata de sprites |
 | `npx tsc --noEmit` | Correcto |
-| `npm run build` | Correcto, Vite single-file |
+| `npm run build` | Correcto; Vite single-file |
 | `npm audit --audit-level=critical` | 0 vulnerabilidades críticas |
-| Revisión en navegador, capturas y cacería completa | Pendiente: Chromium no se ejecuta en el entorno por falta de `libnspr4.so` / `libnss3.so`; no se presentan capturas inventadas. |
+| Browser playthrough, screenshots, 60 FPS | Pendiente: Chromium no inicia porque faltan `libnspr4.so` y `libnss3.so`; no se han inventado capturas. |
 
 ## Límites restantes
 
-Esta iteración mejora de forma directa la lectura y el feedback del combate, pero no constituye el arte final solicitado: el cazador, Ashclaw y la isla siguen construidos con geometría Canvas procedural y no con secuencias frame-by-frame, atlas, metadatos ni sprites originales. Las siete armas se distinguen por silueta y mecánica de daño, no tienen animaciones completas únicas. Los cinco patrones de la alpha original no estaban en el checkout, por lo que los tres patrones nuevos no garantizan compatibilidad con ellos. La redacción y el balance de hitboxes deben pasar por una cacería completa y QA real de navegador.
-
-Tampoco están presentes ni se han reconstruido desde la base anterior el sistema de guardado v1, progresión completa, escalada/desafío, servicio offline, audio WAV, recursos de forja/equipo ni backend. Las capturas de pantalla quedan pendientes hasta poder ejecutar Chromium con sus bibliotecas nativas.
+Los adjuntos cubren idle, walk, run, dodge, un ataque ligero de espada y muerte; no incluyen las animaciones de las otras seis armas, ataque pesado, especial ni sprites de Ashclaw. Por eso el Behemoth y la isla continúan siendo Canvas procedural y parte del feedback usa geometría. No están disponibles los sistemas alfa (guardado v1, progresión completa, forja/equipo, escalada, servicio offline o audio WAV); no pueden migrarse desde el checkout inicial. Falta validar todos los fotogramas, anclas y colisiones en una cacería real con Chromium y generar las capturas solicitadas cuando haya un navegador ejecutable.

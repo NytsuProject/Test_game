@@ -19,7 +19,7 @@ test('attacks respect reach, and ranged repeaters keep their own range',()=>{
 });
 
 test('selected body parts have distinct lateral hitbox anchors',()=>{
- const bossX=860;assert.ok(partAnchor('Cuernos',bossX)<partAnchor('Coraza',bossX));assert.ok(partAnchor('Coraza',bossX)<partAnchor('Cola',bossX));
+ const bossX=860;const anchors=[partAnchor('Cuernos',bossX),partAnchor('Coraza',bossX),partAnchor('Cola',bossX)];assert.equal(new Set(anchors).size,3);assert.ok(partAnchor('Cuernos',bossX)>partAnchor('Cola',bossX));
  const horn=resolveAttack('Hacha','heavy',70,'Cuernos',fullParts());const shell=resolveAttack('Hacha','heavy',70,'Coraza',fullParts());assert.equal(horn.part,'Cuernos');assert.equal(shell.part,'Coraza');
 });
 
@@ -37,6 +37,6 @@ test('Ashclaw uses three readable patterns in a fixed sequence',()=>{
 });
 
 test('boss hit regions and perfect dodge timing are explicit',()=>{
- assert.equal(bossAttackHits('charge',500,860),true);assert.equal(bossAttackHits('charge',780,860),false);assert.equal(bossAttackHits('sweep',700,860),true);assert.equal(bossAttackHits('claw',760,860),true);
+ assert.equal(bossAttackHits('charge',500,860),true);assert.equal(bossAttackHits('charge',780,860),false);assert.equal(bossAttackHits('sweep',700,860),true);assert.equal(bossAttackHits('claw',760,860),true);assert.equal(bossAttackHits('claw',760,860,600,442),false);
  assert.ok(HEAVY_HITSTOP_SECONDS>=.04&&HEAVY_HITSTOP_SECONDS<=.07);assert.ok(PART_BREAK_HITSTOP_SECONDS>=.04&&PART_BREAK_HITSTOP_SECONDS<=.07);assert.equal(PLAYER_DODGE_IFRAMES_SECONDS,.48);assert.equal(isDodgePerfect(.1),true);assert.equal(isDodgePerfect(.3),false);assert.equal(isDodgePerfect(-.1),false);
 });
